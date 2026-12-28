@@ -7,12 +7,13 @@ import { Button, Field, inputClass } from "@/components/ui";
 import type { ThaanPrintBatch } from "@/lib/thaans";
 
 /**
- * The Thaan QR codes for a 25mm-wide roll, each code followed by a dashed
- * "tear here" line — the person tears the strip apart by hand. Each code is one
- * fixed 25 × 35 mm page: the `@page` rule carries that size to the browser, and
- * the driver then feeds exactly that much stock per code. Without it a browser
- * prints at the driver's default sheet (often 4 × 6 in), which fits two or three
- * codes on a page and wastes the roll.
+ * The Thaan QR codes for a thermal roll, each code followed by a dashed
+ * "tear here" line — the person tears the strip apart by hand. The codes flow
+ * one after another down the roll at a fixed 32 mm pitch, with no page break
+ * between them: thermal drivers ignore a CSS `@page` size and feed their own
+ * sheet length per page, so one code per page left most of every sheet blank.
+ * Flowing them fills each driver sheet with as many codes as fit; a code is
+ * never split across two sheets.
  */
 export function PrintView({
   batch,
@@ -44,13 +45,12 @@ export function PrintView({
     <div className="print-root min-h-screen bg-surface-2">
       <style>{`
         @media print {
-          @page { size: 25mm 35mm; margin: 0; }
-          body { margin: 0; }
+          @page { margin: 0; }
+          html, body { margin: 0; padding: 0; }
           .no-print { display: none !important; }
           .roll { width: 100% !important; box-shadow: none !important; }
-          /* One code + its tear line per fixed-length page, so the driver feeds exactly that much. */
-          .code { break-after: page; height: 34.5mm !important; }
-          .code:last-child { break-after: auto; }
+          /* Codes run continuously down the roll; only keep each one whole. */
+          .code { break-inside: avoid; page-break-inside: avoid; height: 32mm !important; }
           /* The screen preview's padding would push the first code down the roll. */
           .print-root { min-height: 0 !important; background: white !important; }
           .print-wrap { padding: 0 !important; display: block !important; }
@@ -106,7 +106,7 @@ export function PrintView({
       <div className="print-wrap flex justify-center py-8">
         <div className="roll bg-white shadow-[var(--shadow)]" style={{ width: "25mm" }}>
           {rows.map((row) => (
-            <div key={row.id} className="code flex flex-col overflow-hidden" style={{ height: "35mm" }}>
+            <div key={row.id} className="code flex flex-col overflow-hidden" style={{ height: "32mm" }}>
               <div className="flex flex-1 flex-col items-center justify-start gap-[0.6mm] px-[1mm] pt-[2mm] text-center">
                 <div className="text-[7px] leading-none font-medium tracking-wide text-black/60">
                   {batch.baleCode}
@@ -115,7 +115,7 @@ export function PrintView({
                 <img src={row.qr} alt={`QR code ${row.code}`} style={{ width: "19mm", height: "19mm" }} />
                 <div className="font-mono text-[11px] leading-none font-semibold text-black">{row.code}</div>
               </div>
-              <div className="border-t border-dashed border-black/50 py-[0.6mm] text-center text-[6px] tracking-wider text-black/50">
+              <div className="border-t border-dashed border-black py-[0.6mm] text-center text-[6px] tracking-wider text-black">
                 ✂ TEAR HERE
               </div>
             </div>

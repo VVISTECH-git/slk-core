@@ -346,12 +346,12 @@ export async function recordThaans(baleId: string, thaanCount: string): Promise<
   });
 
   if (code === null) {
-    return { ok: false, message: "That bale can no longer have Thaans recorded against it." };
+    return { ok: false, message: "That bale can no longer have pieces recorded against it." };
   }
 
   revalidate();
 
-  return { ok: true, message: `Recorded ${count} Thaan${count === 1 ? "" : "s"} for ${code}.` };
+  return { ok: true, message: `Recorded ${count} piece${count === 1 ? "" : "s"} for ${code}.` };
 }
 
 export async function getBaleCuttingHistory(baleId: string): Promise<BaleCuttingEventRow[]> {

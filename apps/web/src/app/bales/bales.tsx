@@ -564,7 +564,7 @@ export function Bales({
                               onSelect: () => setDuplicating(r),
                             },
                             {
-                              label: "Record Thaans cut",
+                              label: "Record Pieces Cut",
                               disabled: pending || r.status === "cut" || r.status === "returned",
                               hint:
                                 r.status === "cut" || r.status === "returned"
@@ -577,7 +577,7 @@ export function Bales({
                               disabled: pending || r.status !== "cutting_in_progress",
                               hint:
                                 r.status !== "cutting_in_progress"
-                                  ? "Only once at least one Thaan has been recorded, and before it's already marked cut."
+                                  ? "Only once at least one piece has been recorded, and before it's already marked cut."
                                   : undefined,
                               onSelect: () => setConfirming({ kind: "markCuttingComplete", bale: r }),
                             },
@@ -698,7 +698,7 @@ export function Bales({
       {confirming !== null && confirming.kind === "markCuttingComplete" && (
         <ConfirmDialog
           title={`Mark ${confirming.bale.code} cut?`}
-          description={`Closes cutting out at the ${confirming.bale.thaanCount} Thaan${confirming.bale.thaanCount === 1 ? "" : "s"} recorded so far. Nothing more can be cut from this bale afterward.`}
+          description={`Closes cutting out at the ${confirming.bale.thaanCount} piece${confirming.bale.thaanCount === 1 ? "" : "s"} recorded so far. Nothing more can be cut from this bale afterward.`}
           confirmLabel="Mark cut"
           pending={pending}
           onCancel={() => setConfirming(null)}
@@ -1023,7 +1023,7 @@ function CutDrawer({
   return (
     <Drawer
       open
-      title={`Record Thaans cut from ${bale.code}`}
+      title={`Record Pieces Cut from ${bale.code}`}
       onClose={onClose}
       footer={
         <>
@@ -1041,11 +1041,11 @@ function CutDrawer({
       <div className="flex flex-col gap-5">
         {bale.thaanCount > 0 && (
           <p className="text-[13px] text-muted">
-            {bale.thaanCount} Thaan{bale.thaanCount === 1 ? "" : "s"} recorded so far.
+            {bale.thaanCount} piece{bale.thaanCount === 1 ? "" : "s"} recorded so far.
           </p>
         )}
         <Field
-          label="Number of Thaans"
+          label="Number of Pieces"
           hint="How many pieces were just cut — the whole bale or only part of it. Recording again later adds more; nothing here closes the bale out."
         >
           <input
@@ -1074,7 +1074,7 @@ function CutDrawer({
                   <span className="text-ink-2">{h.actorName ?? "Unknown"}</span>
                   <span className="text-muted">{h.recordedAt}</span>
                   <span className="font-mono text-ink-2 tabular-nums">
-                    +{h.count} Thaan{h.count === 1 ? "" : "s"}
+                    +{h.count} piece{h.count === 1 ? "" : "s"}
                   </span>
                 </div>
               ))}

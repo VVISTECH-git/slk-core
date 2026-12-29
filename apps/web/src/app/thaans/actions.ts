@@ -43,12 +43,12 @@ export async function voidThaan(thaanId: string): Promise<ActionResult> {
   `);
 
   if (row === undefined) {
-    return { ok: false, message: "That Thaan no longer exists, or is already voided." };
+    return { ok: false, message: "That piece no longer exists, or is already voided." };
   }
 
   revalidatePath("/thaans");
 
-  return { ok: true, message: `${row.code ?? "Thaan"} marked void.` };
+  return { ok: true, message: `${row.code ?? "Piece"} marked void.` };
 }
 
 export async function restoreThaan(thaanId: string): Promise<ActionResult> {
@@ -63,12 +63,12 @@ export async function restoreThaan(thaanId: string): Promise<ActionResult> {
   `);
 
   if (row === undefined) {
-    return { ok: false, message: "That Thaan no longer exists, or isn't voided." };
+    return { ok: false, message: "That piece no longer exists, or isn't voided." };
   }
 
   revalidatePath("/thaans");
 
-  return { ok: true, message: `${row.code ?? "Thaan"} restored.` };
+  return { ok: true, message: `${row.code ?? "Piece"} restored.` };
 }
 
 /**
@@ -132,11 +132,11 @@ export async function flagThaanDamaged(thaanId: string, vendorId: string | null,
     return { ok: false, message: "Already flagged damaged." };
   }
   if (result.kind === "missing") {
-    return { ok: false, message: "That Thaan no longer exists." };
+    return { ok: false, message: "That piece no longer exists." };
   }
   if (result.kind === "bad_vendor") {
     return { ok: false, message: "That vendor doesn't exist." };
   }
 
-  return { ok: true, message: `${result.code ?? "Thaan"} flagged damaged.` };
+  return { ok: true, message: `${result.code ?? "Piece"} flagged damaged.` };
 }

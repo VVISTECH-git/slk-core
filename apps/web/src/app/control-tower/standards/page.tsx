@@ -17,7 +17,7 @@ export default async function StandardsPage() {
       <Header
         crumbs={[{ label: "Control Tower", href: "/control-tower" }]}
         title="Turnaround Standards"
-        lede="How long each stage may keep a Thaan before it is overdue, and how long cloth may wait in the warehouse before it is idle. The Control Tower marks anything past these in red."
+        lede="How long each stage may keep a piece before it is overdue, and how long cloth may wait in the warehouse before it is idle. The Control Tower marks anything past these in red."
       />
       <div className="px-8 py-6">
         <StandardsForm initial={targets} />

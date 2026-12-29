@@ -37,7 +37,7 @@ export default async function PrintThaansPage({
 
   // A single-Thaan reprint only ever gets here from the Thaans screen's own
   // row menu — the bulk print action on Bale Intake never sets `thaan`.
-  const back = thaan === undefined ? { href: "/bales", label: "Back to Bale Intake" } : { href: "/thaans", label: "Back to Thaans" };
+  const back = thaan === undefined ? { href: "/bales", label: "Back to Bale Intake" } : { href: "/thaans", label: "Back to pieces" };
 
   return <PrintView batch={batch} back={back} />;
 }

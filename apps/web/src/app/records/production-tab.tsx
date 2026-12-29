@@ -330,7 +330,7 @@ export function ProductionTab({
               {shelf.productCode !== null && (
                 <>
                   Product code <span className="font-mono text-ink">{shelf.productCode}</span> — opened at Print, lands on the shelf with these
-                  Thaans.
+                  pieces.
                 </>
               )}
             </p>
@@ -410,7 +410,7 @@ export function ProductionTab({
                   Put {finishedCount} on the shelf
                 </Button>
                 <span className="text-[11.5px] leading-relaxed text-muted">
-                  Each Thaan becomes a piece with its own code — the QR label already on it is the shelf label.
+                  Each piece goes on the shelf with its own code — the QR label already on it is the shelf label.
                 </span>
               </div>
             </>
@@ -422,7 +422,7 @@ export function ProductionTab({
       <Section
         title={
           <>
-            Thaans <span className="font-mono text-[12px] text-muted">{thaans?.length ?? pipeline.thaanCount}</span>
+            Pieces <span className="font-mono text-[12px] text-muted">{thaans?.length ?? pipeline.thaanCount}</span>
           </>
         }
         aside={
@@ -441,7 +441,7 @@ export function ProductionTab({
               <div className="min-w-56 flex-1">
                 <Field
                   label="Move to record…"
-                  hint="A record code, name, colour, motif or Thaan code — records still in the pipeline."
+                  hint="A record code, name, colour, motif or piece code — records still in the pipeline."
                 >
                   <input
                     className={inputClass}
@@ -452,7 +452,7 @@ export function ProductionTab({
                       setTargetQuery(e.target.value);
                     }}
                     placeholder="Search records"
-                    aria-label="Move ticked Thaans to record"
+                    aria-label="Move ticked pieces to record"
                   />
                 </Field>
               </div>
@@ -480,7 +480,7 @@ export function ProductionTab({
                         <span className="ml-auto text-[11.5px] text-muted">
                           {[m.colour, m.motif, m.stage].filter((v) => v !== null && v !== "").join(" · ")}
                           {" · "}
-                          {m.thaanCount} Thaan{m.thaanCount === 1 ? "" : "s"}
+                          {m.thaanCount} piece{m.thaanCount === 1 ? "" : "s"}
                         </span>
                       </button>
                     </li>
@@ -495,7 +495,7 @@ export function ProductionTab({
             {loadError === null ? "Loading…" : "Not loaded."}
           </p>
         ) : thaans.length === 0 ? (
-          <p className="px-4 py-6 text-center text-[13px] text-muted">No Thaans in this record.</p>
+          <p className="px-4 py-6 text-center text-[13px] text-muted">No pieces in this record.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse whitespace-nowrap text-[13px]">
@@ -504,7 +504,7 @@ export function ProductionTab({
                   <th scope="col" className="w-10 px-4 py-2">
                     <input
                       type="checkbox"
-                      aria-label="Tick every Thaan"
+                      aria-label="Tick every piece"
                       checked={allTicked}
                       disabled={live.length === 0 || pending}
                       onChange={(e) => setTicked(e.target.checked ? new Set(live.map((t) => t.id)) : new Set())}
@@ -529,7 +529,7 @@ export function ProductionTab({
                     <td className="px-4">
                       <input
                         type="checkbox"
-                        aria-label={`Tick ${t.code ?? "this Thaan"}`}
+                        aria-label={`Tick ${t.code ?? "this piece"}`}
                         checked={ticked.has(t.id)}
                         // A voided Thaan can't go anywhere — the action refuses it.
                         disabled={t.voidedAt !== null || pending}

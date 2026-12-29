@@ -51,7 +51,7 @@ function describeProblem(p: ScanProblem): string {
 
 /** "is out for Salava" → "are out for Salava" — the handful of verb shapes the real messages use. */
 function pluralizeReason(reason: string): string {
-  if (reason === 'No Thaan with code "".') return "aren't on file.";
+  if (reason === 'No piece with code "".') return "aren't on file.";
   if (reason.startsWith("is ")) return `are ${reason.slice(3)}`;
   if (reason.startsWith("isn't ")) return `aren't ${reason.slice(6)}`;
   if (reason.startsWith("has ")) return `have ${reason.slice(4)}`;
@@ -77,7 +77,7 @@ function summarizeProblems(problems: ScanProblem[]): string[] {
     const reason = group[0]!.message.includes(group[0]!.code)
       ? group[0]!.message.replaceAll(group[0]!.code, "").trim()
       : group[0]!.message;
-    return `${group.length} Thaans ${pluralizeReason(reason)}`.trim();
+    return `${group.length} pieces ${pluralizeReason(reason)}`.trim();
   });
 }
 
@@ -97,7 +97,7 @@ export function Handovers({ vendors }: { vendors: VendorRow[] }) {
     <div className="flex min-h-screen flex-col">
       <Header
         title="Handovers"
-        lede="A Thaan's trip through the stage pipeline — Salava through Ironing. Staple the QR labels on after cutting, then scan to send and scan to receive."
+        lede="A piece's trip through the stage pipeline — Salava through Ironing. Staple the QR labels on after cutting, then scan to send and scan to receive."
       />
 
       <div className="flex-1 px-8 py-6">
@@ -359,7 +359,7 @@ function SendPanel({
 
       {confirming && (
         <ConfirmDialog
-          title={`Send ${items.length} Thaan${items.length === 1 ? "" : "s"} for ${trip}?`}
+          title={`Send ${items.length} piece${items.length === 1 ? "" : "s"} for ${trip}?`}
           description={`Going to ${vendorLabel === "in-house" ? "in-house" : vendorLabel}. ${describeTally(items, (t) => t.baleType)}.`}
           confirmLabel="Send"
           pending={pending}
@@ -466,7 +466,7 @@ function ReceivePanel({
 
       {confirming && (
         <ConfirmDialog
-          title={`Receive ${items.length} Thaan${items.length === 1 ? "" : "s"}?`}
+          title={`Receive ${items.length} piece${items.length === 1 ? "" : "s"}?`}
           description={`${describeTally(items, (t) => `${t.vendorName} — ${tripLabel(t.stage, t.throughStage ?? "")}`)}.`}
           confirmLabel="Receive"
           pending={pending}
@@ -503,7 +503,7 @@ function ScanControls({
         <input
           className={inputClass}
           value={value}
-          placeholder="Scan, or type Thaan codes (comma or space separated) and press Enter"
+          placeholder="Scan, or type piece codes (comma or space separated) and press Enter"
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") submit();

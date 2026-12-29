@@ -392,14 +392,14 @@ function ThaanDrawer({ entry, onClose }: { entry: LedgerEntryRow; onClose: () =>
         {byBale === null ? (
           <p className="text-[13px] text-muted">Loading…</p>
         ) : byBale.length === 0 ? (
-          <p className="text-[13px] text-muted">No Thaan detail found for this transaction.</p>
+          <p className="text-[13px] text-muted">No piece detail found for this transaction.</p>
         ) : (
           byBale.map(([baleCode, codes]) => (
             <section key={baleCode}>
               <h3 className="mb-1.5 text-[12.5px] font-semibold text-ink">
                 Bale <Link href="/bales" className="text-brick underline">{baleCode}</Link>
                 <span className="ml-1.5 font-normal text-muted">
-                  ({codes.length} Thaan{codes.length === 1 ? "" : "s"})
+                  ({codes.length} piece{codes.length === 1 ? "" : "s"})
                 </span>
               </h3>
               <ul className="flex flex-wrap gap-1.5">

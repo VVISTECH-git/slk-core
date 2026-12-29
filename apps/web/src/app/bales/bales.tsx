@@ -46,9 +46,9 @@ import {
 } from "./actions";
 
 const STATUS_LABEL: Record<BaleRow["status"], string> = {
-  awaiting_cutting: "Awaiting Thaan cutting",
-  cutting_in_progress: "Thaan cutting in progress",
-  cut: "Thaan cutting complete",
+  awaiting_cutting: "Awaiting piece cutting",
+  cutting_in_progress: "Piece cutting in progress",
+  cut: "Piece cutting complete",
   returned: "Returned",
 };
 
@@ -79,7 +79,7 @@ const COLUMNS = [
   { key: "billEntryDate", label: "Bill Entry Date", width: 130 },
   { key: "invoiceAmount", label: "Bill Amount", width: 120 },
   { key: "status", label: "Status", width: 210 },
-  { key: "thaans", label: "Thaans", width: 150 },
+  { key: "thaans", label: "Pieces", width: 150 },
   { key: "records", label: "Records", width: 260 },
   { key: "notes", label: "Remarks", width: 180 },
 ] as const;
@@ -450,7 +450,7 @@ export function Bales({
                                 r.thaanCount === 0
                                   ? "This bale hasn't been cut yet."
                                   : r.qrGeneratedCount >= r.thaanCount
-                                    ? "Every Thaan from this bale already has a code."
+                                    ? "Every piece from this bale already has a code."
                                     : undefined,
                               onSelect: () => setConfirming({ kind: "generateQr", bale: r }),
                             },
@@ -459,7 +459,7 @@ export function Bales({
                               disabled: r.qrGeneratedCount === 0,
                               hint:
                                 r.qrGeneratedCount === 0
-                                  ? "No Thaans here have a QR code yet."
+                                  ? "No pieces here have a QR code yet."
                                   : undefined,
                               onSelect: () => router.push(`/thaans/print/${r.id}`),
                             },
@@ -669,7 +669,7 @@ export function Bales({
           description={(() => {
             const remaining = confirming.bale.thaanCount - confirming.bale.qrGeneratedCount;
             const already = confirming.bale.qrGeneratedCount;
-            return `Assigns a permanent code to the ${remaining} Thaan${remaining === 1 ? "" : "s"} still waiting on one${
+            return `Assigns a permanent code to the ${remaining} piece${remaining === 1 ? "" : "s"} still waiting on one${
               already > 0 ? ` — the ${already} already coded ${already === 1 ? "stays" : "stay"} untouched` : ""
             }. This can't be undone — a code, once generated, is fixed.`;
           })()}
@@ -844,7 +844,7 @@ function BaleFields<D extends Omit<BaleDraft, "supplierId">>({
           checked={draft.needsSecondPrint}
           onChange={(e) => set("needsSecondPrint", e.target.checked)}
         />
-        Needs Second Print — unchecked, its Thaans skip straight from Print to Nellateeta
+        Needs Second Print — unchecked, its pieces skip straight from Print to Nellateeta
       </label>
 
       <Field label="Remarks" hint="Anything else worth recording about this entry.">

@@ -18,7 +18,7 @@ export const GET = guardedJobRole(["Bale Custodian", "Handler"], async (request)
   if (code === "") throw new ApiError("Pass ?code=.", 400);
 
   const thaan = await loadThaanByCode(code);
-  if (thaan === null) throw new ApiError(`No Thaan with code "${code}".`, 404);
+  if (thaan === null) throw new ApiError(`No piece with code "${code}".`, 404);
 
   const latest = await loadLatestHandoverForThaan(thaan.id);
 

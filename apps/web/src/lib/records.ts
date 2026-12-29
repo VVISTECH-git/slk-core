@@ -385,7 +385,7 @@ const SELECT = sql`
 const FROM = sql`
     from colourway cw
     join design d                     on d.id = cw.design_id
-    -- The production side of a record made at the door: its Thaans, how
+    -- The production side of a record made at the door: its pieces, how
     -- many are back from Ironing, how many are on the shelf, how far along
     -- the furthest has come. Nothing for a record that arrived as a
     -- consignment.

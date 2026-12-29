@@ -66,7 +66,7 @@ export function PrintView({
             {!rangeValid
               ? "That code isn't on this bale, or From comes after To."
               : rows.length === batch.rows.length
-                ? `${batch.rows.length} Thaan${batch.rows.length === 1 ? "" : "s"}.`
+                ? `${batch.rows.length} piece${batch.rows.length === 1 ? "" : "s"}.`
                 : `Printing ${rows.length} of ${batch.rows.length}.`}{" "}
             Continuous roll — check the first printout before running the rest.
           </p>

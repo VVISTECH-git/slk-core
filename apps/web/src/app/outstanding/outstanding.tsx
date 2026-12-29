@@ -39,7 +39,7 @@ export function Outstanding({ rows }: { rows: OutstandingGroup[] }) {
         lede={
           rows.length === 0
             ? "Nothing is out for a stage right now."
-            : `${totalOut} Thaan${totalOut === 1 ? "" : "s"} out across ${rows.length} stage/vendor group${rows.length === 1 ? "" : "s"}.`
+            : `${totalOut} piece${totalOut === 1 ? "" : "s"} out across ${rows.length} stage/vendor group${rows.length === 1 ? "" : "s"}.`
         }
       />
 

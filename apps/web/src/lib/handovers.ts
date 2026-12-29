@@ -93,7 +93,7 @@ export async function checkThaanForSend(
   `);
 
   if (thaan === undefined) {
-    return { ok: false, message: `No Thaan with code "${trimmed}".` };
+    return { ok: false, message: `No piece with code "${trimmed}".` };
   }
   if (thaan.voidedAt !== null) {
     return { ok: false, message: `${thaan.code} has been voided — it can't be sent anywhere.` };
@@ -182,7 +182,7 @@ export async function checkThaanForReceive(
   `);
 
   if (thaan === undefined) {
-    return { ok: false, message: `No Thaan with code "${trimmed}".` };
+    return { ok: false, message: `No piece with code "${trimmed}".` };
   }
   if (thaan.stage === null) {
     return { ok: false, message: `${thaan.code} isn't out for any stage.` };

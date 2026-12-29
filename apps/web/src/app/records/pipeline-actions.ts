@@ -118,7 +118,7 @@ export async function shelveRecord(
   const n = shelf.finished.length;
   return {
     ok: true,
-    message: `${n} Thaan${n === 1 ? "" : "s"} into ${location.name} as product ${made.productCode}${shelf.inPipeline > 0 ? ` — ${shelf.inPipeline} still in the pipeline` : ""}.`,
+    message: `${n} piece${n === 1 ? "" : "s"} into ${location.name} as product ${made.productCode}${shelf.inPipeline > 0 ? ` — ${shelf.inPipeline} still in the pipeline` : ""}.`,
     productCode: made.productCode,
     pieceCodes: made.pieceCodes,
   };

@@ -122,7 +122,7 @@ export async function loadBales(): Promise<BaleRow[]> {
       left join actor qr_by on qr_by.id = th.qr_generated_by_id
       group by th.bale_id
     ) t on t.bale_id = b.id
-    -- The records this bale's Thaans were sorted into, newest consignment's
+    -- The records this bale's pieces were sorted into, newest consignment's
     -- product code beside each. json so the row stays one row per bale.
     left join lateral (
       select json_agg(json_build_object(

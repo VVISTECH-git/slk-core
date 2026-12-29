@@ -215,7 +215,7 @@ export async function updateBale(baleId: string, draft: BaleEditDraft): Promise<
   if (moving !== undefined && moving.needsSecondPrint !== draft.needsSecondPrint) {
     return {
       ok: false,
-      message: `${moving.code}'s Thaans are already moving through stages, so "needs second print" can't be changed now.`,
+      message: `${moving.code}'s pieces are already moving through stages, so "needs second print" can't be changed now.`,
     };
   }
 
@@ -410,7 +410,7 @@ export async function generateQrCodes(baleId: string): Promise<ActionResult> {
   `);
 
   if (updated.length === 0) {
-    return { ok: false, message: "No Thaans here are waiting on a QR code." };
+    return { ok: false, message: "No pieces here are waiting on a QR code." };
   }
 
   revalidate();

@@ -174,7 +174,7 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
     <div className="flex h-screen flex-col overflow-hidden">
       <Header
         title="Dashboard"
-        lede={`Every bale's Thaans, where they currently sit, and whether cutting is done. ${withThaans.length} of ${rows.length} bale${rows.length === 1 ? "" : "s"} have Thaans cut.`}
+        lede={`Every bale's pieces, where they currently sit, and whether cutting is done. ${withThaans.length} of ${rows.length} bale${rows.length === 1 ? "" : "s"} have pieces cut.`}
         actions={
           <Link
             href="/control-tower"
@@ -189,17 +189,17 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <Tile tone="brick" label="Bales" value={String(rows.length)} sub={`${cuttingComplete} cutting complete`} />
-            <Tile tone="ink" label="Total Thaans" value={String(totalThaans)} sub="across every bale" />
-            <Tile tone="off" label="Not started" value={String(notStarted)} sub={`${pct(notStarted)}% of Thaans`} />
-            <Tile tone="warn" label="In process" value={String(inProcess)} sub={`${pct(inProcess)}% of Thaans`} />
-            <Tile tone="ok" label="Finished" value={String(finished)} sub={`${pct(finished)}% of Thaans`} />
+            <Tile tone="ink" label="Total pieces" value={String(totalThaans)} sub="across every bale" />
+            <Tile tone="off" label="Not started" value={String(notStarted)} sub={`${pct(notStarted)}% of pieces`} />
+            <Tile tone="warn" label="In process" value={String(inProcess)} sub={`${pct(inProcess)}% of pieces`} />
+            <Tile tone="ok" label="Finished" value={String(finished)} sub={`${pct(finished)}% of pieces`} />
           </div>
 
           {totalThaans > 0 && (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
               <div className="rounded-lg border border-rule bg-surface p-5">
                 <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <h2 className="text-[13px] font-medium text-ink-2">Thaans by current stage</h2>
+                  <h2 className="text-[13px] font-medium text-ink-2">Pieces by current stage</h2>
                   <div className="ml-auto flex flex-wrap gap-4 text-[11.5px] text-muted">
                     <LegendDot tone="warn" label={`Out for the stage (${outTotals.reduce((a, n) => a + n, 0)})`} />
                     <LegendDot tone="brick" label={`Ready for the stage (${readyTotals.reduce((a, n, i) => a + (COLUMNS[i] === "Not started" || COLUMNS[i] === "Finished" ? 0 : n), 0)})`} />
@@ -209,15 +209,15 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
                   <canvas
                     ref={barRef}
                     role="img"
-                    aria-label="Stacked bar chart of Thaans at each pipeline stage, split into out for the stage and ready for the stage"
+                    aria-label="Stacked bar chart of pieces at each pipeline stage, split into out for the stage and ready for the stage"
                   />
                 </div>
                 <SplitTable columns={COLUMNS} out={outTotals} ready={readyTotals} />
               </div>
               <div className="rounded-lg border border-rule bg-surface p-5">
-                <h2 className="mb-3 text-[13px] font-medium text-ink-2">Thaans by status</h2>
+                <h2 className="mb-3 text-[13px] font-medium text-ink-2">Pieces by status</h2>
                 <div className="relative h-64">
-                  <canvas ref={donutRef} role="img" aria-label="Donut chart of Thaans not started, in process, and finished" />
+                  <canvas ref={donutRef} role="img" aria-label="Donut chart of pieces not started, in process, and finished" />
                 </div>
                 <div className="mt-3 flex flex-wrap justify-center gap-4 text-[11.5px] text-muted">
                   <LegendDot tone="off" label={`Not started (${notStarted})`} />
@@ -231,15 +231,15 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
           <div>
             <h2 className="mb-1 text-[13px] font-medium text-ink-2">Bale progress heatmap</h2>
             <div className="mb-3 flex items-center gap-2 text-[11.5px] text-muted">
-              <span>Which stage each bale&rsquo;s Thaans currently sit at</span>
+              <span>Which stage each bale&rsquo;s pieces currently sit at</span>
               <span>·</span>
-              <span>Fewer Thaans</span>
+              <span>Fewer pieces</span>
               <span
                 aria-hidden
                 className="h-2.5 w-24 rounded-full"
                 style={{ background: "linear-gradient(to right, hsl(210,65%,92%), hsl(210,65%,28%))" }}
               />
-              <span>More Thaans</span>
+              <span>More pieces</span>
             </div>
 
             {rows.length === 0 ? (
@@ -274,7 +274,7 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
                               {r.baleCode} <span className="font-normal text-ink-2">· {r.baleType}</span>
                             </div>
                             <div className="text-[11px] text-muted">
-                              {r.thaanCount} Thaan{r.thaanCount === 1 ? "" : "s"}
+                              {r.thaanCount} piece{r.thaanCount === 1 ? "" : "s"}
                             </div>
                           </td>
                           <td className="px-3 py-2">

@@ -251,7 +251,7 @@ export async function createPipelineRecordInTx(
   stage: string,
   actorId: string | null,
 ): Promise<{ ok: true; id: string; code: string; name: string; productCode: string } | { ok: false; message: string }> {
-  if (spec.thaanIds.length === 0) return { ok: false, message: "No Thaans to make a record from." };
+  if (spec.thaanIds.length === 0) return { ok: false, message: "No pieces to make a record from." };
   if (!isPipelineStage(stage)) return { ok: false, message: `Records are made at Print — not at ${stage}.` };
 
   const inherited = await inheritedFromThaans(tx, spec.thaanIds);

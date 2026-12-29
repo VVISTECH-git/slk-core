@@ -31,7 +31,7 @@ export function Preferences() {
           <section>
             <h3 className="mb-1 text-[13px] font-semibold text-ink">Records per page</h3>
             <p className="mb-3 text-[12.5px] leading-relaxed text-muted">
-              How many rows a list shows before it needs a next page — Bale Intake, Thaans,
+              How many rows a list shows before it needs a next page — Bale Intake, pieces,
               Vendors, and every other list in the app.
             </p>
             <select

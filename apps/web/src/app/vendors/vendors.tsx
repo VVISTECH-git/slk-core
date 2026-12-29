@@ -447,7 +447,7 @@ function EditDrawer({
         <section>
           <h3 className="mb-1 text-[13px] font-semibold text-ink">Rates</h3>
           <p className="mb-3 text-[12px] leading-relaxed text-muted">
-            ₹ per piece for each stage this vendor does. Leave blank if not agreed yet — Thaans
+            ₹ per piece for each stage this vendor does. Leave blank if not agreed yet — pieces
             can still move through it, just won&rsquo;t be billed until a rate is set.
           </p>
           {draft.stages.length === 0 ? (
@@ -566,11 +566,11 @@ function EditDrawer({
 
         <section>
           <h3 className="mb-1 text-[13px] font-semibold text-ink">
-            Damaged Thaans{damaged !== null && damaged.length > 0 ? ` (${damaged.length})` : ""}
+            Damaged pieces{damaged !== null && damaged.length > 0 ? ` (${damaged.length})` : ""}
           </h3>
           <p className="mb-3 text-[12px] leading-relaxed text-muted">
             Flagged from a scan on mobile. Address one once you&rsquo;ve settled it with this
-            vendor, then write it off — a Thaan can only be written off after it&rsquo;s been
+            vendor, then write it off — a piece can only be written off after it&rsquo;s been
             addressed.
           </p>
           {damaged === null ? (

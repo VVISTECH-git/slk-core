@@ -332,7 +332,7 @@ export async function loadControlTower(): Promise<TowerSnapshot> {
     alerts.push({
       severity: "info",
       title: `Bale ${c.code} cutting still open`,
-      detail: `${days(c.age)} since bill entry — close it once every Thaan is cut`,
+      detail: `${days(c.age)} since bill entry — close it once every piece is cut`,
     });
   }
 

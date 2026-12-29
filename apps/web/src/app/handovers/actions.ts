@@ -139,7 +139,7 @@ export async function sendBatch(
         where not exists (
           select 1 from handover where thaan_id = ${thaanId} and received_at is null
         )
-        -- The scan-time lookup refuses a voided Thaan; this is the same
+        -- The scan-time lookup refuses a voided piece; this is the same
         -- refusal for a stale batch or a crafted POST that skipped the lookup.
         and not exists (
           select 1 from thaan where id = ${thaanId} and voided_at is not null
@@ -184,7 +184,7 @@ export async function sendBatch(
     through === null
       ? stage
       : STAGES.slice(STAGES.indexOf(stage as Stage), STAGES.indexOf(through as Stage) + 1).join(" + ");
-  return { ok: true, message: `Sent ${sent} Thaan${sent === 1 ? "" : "s"} for ${trip}.` };
+  return { ok: true, message: `Sent ${sent} piece${sent === 1 ? "" : "s"} for ${trip}.` };
 }
 
 /**
@@ -372,7 +372,7 @@ export async function receiveBatch(thaanIds: string[], records: ReceiveRecord[] 
   const recordNote =
     (result.sorted.length > 0 ? ` Records — ${result.sorted.join(", ")}.` : "") +
     (unsorted.length > 0 ? ` Not sorted (not back from Print yet): ${unsorted.join(", ")}.` : "");
-  const base = `Received ${result.received} Thaan${result.received === 1 ? "" : "s"}.${recordNote}`;
+  const base = `Received ${result.received} piece${result.received === 1 ? "" : "s"}.${recordNote}`;
   if (result.needsPricing.length === 0) {
     return { ok: true, message: base };
   }

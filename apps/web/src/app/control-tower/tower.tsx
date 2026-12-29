@@ -404,7 +404,7 @@ function Flow({ days }: { days: TowerSnapshot["days"] }) {
   const bar = slot * 0.3;
   const y = (v: number) => base - (v / max) * (base - top);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Thaans sent and received per day over the last seven days">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pieces sent and received per day over the last seven days">
       <line x1="0" x2={W} y1={base} y2={base} stroke={C.rule} strokeWidth="2" />
       {days.map((d, i) => {
         const cx = i * slot + slot / 2;
@@ -461,7 +461,7 @@ function Bales({ bales }: { bales: TowerSnapshot["bales"] }) {
               <span className="font-semibold">{b.baleCode}</span>
               <span style={{ color: C.muted }}>{b.baleType}</span>
               <span className="ml-auto" style={{ color: C.muted, fontSize: fs.small }}>
-                {n(b.thaanCount)} Thaans{furthest ? ` · up to ${furthest}` : ""}
+                {n(b.thaanCount)} pieces{furthest ? ` · up to ${furthest}` : ""}
               </span>
             </div>
             <div className="mt-[0.4vh] flex h-[2.6vh] overflow-hidden rounded" style={{ background: C.rule }}>

@@ -76,7 +76,7 @@ const COLUMNS = [
   // Production: how far a record made at the door has come. Off by default
   // — most records never had Thaans, and the Status cell already wears a
   // chip for the ones that do.
-  { key: "thaanCount", label: "Thaans", width: 84 },
+  { key: "thaanCount", label: "Pieces", width: 84 },
   { key: "stage", label: "Stage", width: 120 },
   { key: "needs", label: "Needs", width: 160 },
 
@@ -204,7 +204,7 @@ function PipelineChips({ row }: { row: RecordRow }) {
   return (
     <>
       <span className={`${chip} border-rule-2 bg-surface-2 text-ink-2`}>
-        {row.stage ?? "In pipeline"} · {row.thaanCount} Thaan{row.thaanCount === 1 ? "" : "s"}
+        {row.stage ?? "In pipeline"} · {row.thaanCount} piece{row.thaanCount === 1 ? "" : "s"}
       </span>
       {row.finishedCount > 0 && (
         <span className={`${chip} border-ok bg-ok-soft text-ok`}>Ready for shelf · {row.finishedCount}</span>
@@ -220,7 +220,7 @@ function PipelineChips({ row }: { row: RecordRow }) {
 function pipelineTitle(row: RecordRow, status: string): string {
   const parts = [status || "Not set"];
   if (row.thaanCount > 0) {
-    parts.push(`${row.stage ?? "In pipeline"} · ${row.thaanCount} Thaan${row.thaanCount === 1 ? "" : "s"}`);
+    parts.push(`${row.stage ?? "In pipeline"} · ${row.thaanCount} piece${row.thaanCount === 1 ? "" : "s"}`);
     if (row.finishedCount > 0) parts.push(`Ready for shelf · ${row.finishedCount}`);
     if (row.needs.length > 0) parts.push(`Needs ${row.needs.join(", ")}`);
   }

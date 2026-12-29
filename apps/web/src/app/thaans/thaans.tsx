@@ -76,7 +76,7 @@ const COLUMNS = [
   { key: "invoiceNumber", label: "Invoice", width: 130 },
   { key: "transporter", label: "Transporter", width: 150 },
   { key: "baleTotal", label: "Bale Total", width: 110 },
-  { key: "perThaanMetres", label: "Per Thaan", width: 100 },
+  { key: "perThaanMetres", label: "Per Piece Mtr", width: 120 },
   { key: "needsSecondPrint", label: "2nd Print", width: 90 },
   { key: "qrGeneratedAt", label: "QR Generated", width: 180 },
 ] as const;

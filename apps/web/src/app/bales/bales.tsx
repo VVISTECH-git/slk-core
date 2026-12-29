@@ -75,7 +75,7 @@ const COLUMNS = [
   { key: "gradeCode", label: "Code", width: 80 },
   { key: "quantity", label: "Quantity", width: 110 },
   { key: "baleCount", label: "Bales", width: 70 },
-  { key: "perThaanMetres", label: "Per Thaan Mtr", width: 120 },
+  { key: "perThaanMetres", label: "Per Piece Mtr", width: 120 },
   { key: "billEntryDate", label: "Bill Entry Date", width: 130 },
   { key: "invoiceAmount", label: "Bill Amount", width: 120 },
   { key: "status", label: "Status", width: 210 },
@@ -93,7 +93,7 @@ const NUMERIC = new Set<ColumnKey>([
   "perThaanMetres",
   "invoiceAmount",
 ]);
-const ACTIONS_WIDTH = 56;
+const ACTIONS_WIDTH = 72;
 
 /** The columns a filter dropdown actually makes sense for — not a unique code or a date. */
 const FILTERABLE = new Set<ColumnKey>(["supplierName", "type", "itemName", "status"]);
@@ -367,6 +367,12 @@ export function Bales({
             >
               <thead>
                 <tr>
+                  <th
+                    style={{ width: ACTIONS_WIDTH }}
+                    className="sticky top-0 z-20 border-b border-rule bg-surface px-3 py-2.5 text-left text-[12px] font-medium text-muted"
+                  >
+                    Actions
+                  </th>
                   {columns.map((c) => (
                     <HeaderCell
                       key={c.key}
@@ -383,18 +389,13 @@ export function Bales({
                       }
                       onResize={(w) => setWidth(c.key, w)}
                       drag={drag}
+                      className={
+                        drag.active !== null && drag.before === "end" && c.key === columns[columns.length - 1]?.key
+                          ? "shadow-[inset_-2px_0_0_0_var(--brick)]"
+                          : ""
+                      }
                     />
                   ))}
-                  <th
-                    style={{ width: ACTIONS_WIDTH }}
-                    className={`sticky top-0 z-20 border-b border-rule bg-surface px-3 py-2.5 text-right text-[12px] font-medium text-muted ${
-                      drag.active !== null && drag.before === "end"
-                        ? "shadow-[inset_2px_0_0_0_var(--brick)]"
-                        : ""
-                    }`}
-                  >
-                    Actions
-                  </th>
                 </tr>
               </thead>
 
@@ -415,6 +416,67 @@ export function Bales({
                       onClick={() => setEditing(r)}
                       className="h-11 cursor-pointer border-b border-rule last:border-b-0 hover:bg-surface-2"
                     >
+                      <td className="px-3 text-left" onClick={(e) => e.stopPropagation()}>
+                        <RowMenu
+                          label={r.code}
+                          items={[
+                            {
+                              label: "Duplicate",
+                              disabled: pending,
+                              onSelect: () => setDuplicating(r),
+                            },
+                            {
+                              label: "Record Pieces Cut",
+                              disabled: pending || r.status === "cut" || r.status === "returned",
+                              hint:
+                                r.status === "cut" || r.status === "returned"
+                                  ? "Already cut, or returned to the supplier."
+                                  : undefined,
+                              onSelect: () => setCutting(r),
+                            },
+                            {
+                              label: "Mark cutting complete",
+                              disabled: pending || r.status !== "cutting_in_progress",
+                              hint:
+                                r.status !== "cutting_in_progress"
+                                  ? "Only once at least one piece has been recorded, and before it's already marked cut."
+                                  : undefined,
+                              onSelect: () => setConfirming({ kind: "markCuttingComplete", bale: r }),
+                            },
+                            {
+                              label: "Generate QR codes",
+                              disabled: pending || r.qrGeneratedCount >= r.thaanCount || r.thaanCount === 0,
+                              hint:
+                                r.thaanCount === 0
+                                  ? "This bale hasn't been cut yet."
+                                  : r.qrGeneratedCount >= r.thaanCount
+                                    ? "Every Thaan from this bale already has a code."
+                                    : undefined,
+                              onSelect: () => setConfirming({ kind: "generateQr", bale: r }),
+                            },
+                            {
+                              label: "Print QR codes",
+                              disabled: r.qrGeneratedCount === 0,
+                              hint:
+                                r.qrGeneratedCount === 0
+                                  ? "No Thaans here have a QR code yet."
+                                  : undefined,
+                              onSelect: () => router.push(`/thaans/print/${r.id}`),
+                            },
+                            {
+                              label: "Mark returned",
+                              danger: true,
+                              disabled: pending || r.status !== "awaiting_cutting",
+                              hint:
+                                r.status !== "awaiting_cutting"
+                                  ? "Only a bale still awaiting cutting can be returned."
+                                  : undefined,
+                              onSelect: () => setConfirming({ kind: "markReturned", bale: r }),
+                            },
+                          ]}
+                        />
+                      </td>
+
                       {columns.map((c) => {
                         if (c.key === "type") {
                           return (
@@ -553,67 +615,6 @@ export function Bales({
                           </Cell>
                         );
                       })}
-
-                      <td className="px-3 text-right" onClick={(e) => e.stopPropagation()}>
-                        <RowMenu
-                          label={r.code}
-                          items={[
-                            {
-                              label: "Duplicate",
-                              disabled: pending,
-                              onSelect: () => setDuplicating(r),
-                            },
-                            {
-                              label: "Record Pieces Cut",
-                              disabled: pending || r.status === "cut" || r.status === "returned",
-                              hint:
-                                r.status === "cut" || r.status === "returned"
-                                  ? "Already cut, or returned to the supplier."
-                                  : undefined,
-                              onSelect: () => setCutting(r),
-                            },
-                            {
-                              label: "Mark cutting complete",
-                              disabled: pending || r.status !== "cutting_in_progress",
-                              hint:
-                                r.status !== "cutting_in_progress"
-                                  ? "Only once at least one piece has been recorded, and before it's already marked cut."
-                                  : undefined,
-                              onSelect: () => setConfirming({ kind: "markCuttingComplete", bale: r }),
-                            },
-                            {
-                              label: "Generate QR codes",
-                              disabled: pending || r.qrGeneratedCount >= r.thaanCount || r.thaanCount === 0,
-                              hint:
-                                r.thaanCount === 0
-                                  ? "This bale hasn't been cut yet."
-                                  : r.qrGeneratedCount >= r.thaanCount
-                                    ? "Every Thaan from this bale already has a code."
-                                    : undefined,
-                              onSelect: () => setConfirming({ kind: "generateQr", bale: r }),
-                            },
-                            {
-                              label: "Print QR codes",
-                              disabled: r.qrGeneratedCount === 0,
-                              hint:
-                                r.qrGeneratedCount === 0
-                                  ? "No Thaans here have a QR code yet."
-                                  : undefined,
-                              onSelect: () => router.push(`/thaans/print/${r.id}`),
-                            },
-                            {
-                              label: "Mark returned",
-                              danger: true,
-                              disabled: pending || r.status !== "awaiting_cutting",
-                              hint:
-                                r.status !== "awaiting_cutting"
-                                  ? "Only a bale still awaiting cutting can be returned."
-                                  : undefined,
-                              onSelect: () => setConfirming({ kind: "markReturned", bale: r }),
-                            },
-                          ]}
-                        />
-                      </td>
                     </tr>
                   ))
                 )}

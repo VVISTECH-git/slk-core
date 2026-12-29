@@ -97,7 +97,7 @@ export function Handovers({ vendors }: { vendors: VendorRow[] }) {
     <div className="flex min-h-screen flex-col">
       <Header
         title="Handovers"
-        lede="A Thaan's trip through the stage pipeline — Label Stitching through Ironing. Label Stitching is sent automatically when QR codes are generated; scan to send anything after that, scan to receive any of it."
+        lede="A Thaan's trip through the stage pipeline — Salava through Ironing. Staple the QR labels on after cutting, then scan to send and scan to receive."
       />
 
       <div className="flex-1 px-8 py-6">
@@ -274,10 +274,7 @@ function SendPanel({
             }}
           >
             <option value="">Auto — picked from the first scan</option>
-            {/* Label Stitching is sent automatically when QR codes are generated —
-                there's nothing on a fresh Thaan to scan yet, so it never
-                belongs in a manual-scan picker. */}
-            {STAGES.filter((s) => s !== "Label Stitching").map((s) => (
+            {STAGES.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>

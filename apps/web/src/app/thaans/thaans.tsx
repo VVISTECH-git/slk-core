@@ -45,13 +45,12 @@ import { flagThaanDamaged, restoreThaan, voidThaan, type ActionResult } from "./
  * someone who has learnt one table has learnt this one.
  */
 const COLUMNS = [
-  { key: "code", label: "Thaan Code", width: 130 },
+  { key: "code", label: "Piece Code", width: 130 },
   { key: "stockStatus", label: "Stock Status", width: 118 },
   { key: "pipelineStatus", label: "Pipeline Status", width: 160 },
   { key: "recordCode", label: "Record Code", width: 130 },
   { key: "recordName", label: "Product", width: 280 },
   { key: "recordColour", label: "Colour", width: 130 },
-  { key: "pieceCode", label: "Piece Code", width: 120 },
   { key: "productCode", label: "Product Code", width: 130 },
   { key: "locationName", label: "Location", width: 150 },
   { key: "price", label: "Price", width: 110 },
@@ -123,7 +122,6 @@ const NUMERIC = new Set<ColumnKey>(["price", "baleTotal", "perThaanMetres"]);
 const NOT_FILTERABLE = new Set<ColumnKey>([
   "code",
   "recordCode",
-  "pieceCode",
   "productCode",
   "stockStatus",
   "locationName",
@@ -132,7 +130,7 @@ const NOT_FILTERABLE = new Set<ColumnKey>([
   "qrGeneratedAt",
 ]);
 
-const MONO = new Set<ColumnKey>(["code", "recordCode", "pieceCode", "productCode", "baleCode"]);
+const MONO = new Set<ColumnKey>(["code", "recordCode", "productCode", "baleCode"]);
 
 /** Print and Flag damaged, plus cell padding. */
 const ACTIONS_WIDTH = 168;
@@ -170,7 +168,6 @@ function stockStatusStyle(status: string): { background: string; color: string }
 function pipelineStatusStyle(status: string): { background: string; color: string } {
   if (status === "Finished") return { background: "var(--ok-soft)", color: "var(--ok)" };
   if (status.startsWith("Out for ")) return { background: "var(--off-soft)", color: "var(--off)" };
-  if (status === "QR Generated") return { background: "var(--off-soft)", color: "var(--off)" };
   // "QR Pending" and "Ready for X" both mean the same thing: waiting on someone to act.
   return { background: "var(--warn-soft)", color: "var(--warn)" };
 }
@@ -216,7 +213,6 @@ function sortValue(row: ThaanRow, key: ColumnKey): string | number {
     // 500009 must not sort above 5000010 the way it would character by character.
     case "code":
     case "recordCode":
-    case "pieceCode":
     case "productCode":
     case "baleCode": {
       const n = Number((row[key] ?? "").replace(/^[A-Za-z]+/, ""));
@@ -406,7 +402,7 @@ export function Thaans({
           aria-label="Filter by stock status"
           className="rounded-lg border border-rule-2 bg-surface px-3 py-2 text-[13.5px] text-ink"
         >
-          <option value="all">All Thaans</option>
+          <option value="all">All Pieces</option>
           <option value="in_pipeline">In Pipeline</option>
           <option value="on_shelf">On Shelf</option>
           <option value="gone">Gone</option>
@@ -456,7 +452,7 @@ export function Thaans({
             setPage(1);
           }}
           placeholder="Scan or type a code…"
-          aria-label="Search Thaans"
+          aria-label="Search pieces"
           // Autofocused because a barcode scanner is a keyboard that types
           // very fast and then presses Enter.
           autoFocus
@@ -509,12 +505,12 @@ export function Thaans({
           <span className="text-[12.5px] text-muted">
             {pending
               ? "Searching…"
-              : `${served.total.toLocaleString("en-IN")} Thaan${served.total === 1 ? "" : "s"}`}
+              : `${served.total.toLocaleString("en-IN")} piece${served.total === 1 ? "" : "s"}`}
             {!pending && statusLabel[status]}
             {!pending && location && ` at ${location}`}
             {!pending && baleType && ` · ${baleType}`}
             {!pending && initial.q !== "" && ` matching “${initial.q}”`}
-            {!pending && served.total > served.perPage && " — newest first. Type a code or a word to find any Thaan."}
+            {!pending && served.total > served.perPage && " — newest first. Type a code or a word to find any piece."}
           </span>
         </div>
 
@@ -570,14 +566,14 @@ export function Thaans({
                 <tr>
                   <td colSpan={columns.length + 2} className="px-4 py-16 text-center">
                     <p className="mb-1 text-[15px] font-medium text-ink">
-                      {pending ? "Searching…" : nothingAtAll ? "No Thaans yet" : "No Thaans match"}
+                      {pending ? "Searching…" : nothingAtAll ? "No pieces yet" : "No pieces match"}
                     </p>
                     <p className="mx-auto max-w-md text-[13.5px] leading-relaxed text-muted">
                       {pending
                         ? ""
                         : nothingAtAll
                           ? "They appear here once a bale is cut, from Bale Intake."
-                          : "Clear the status, location, type or search to see everything. Thaan, bale, record, piece and product codes, items, suppliers and locations are all searchable."}
+                          : "Clear the status, location, type or search to see everything. Piece, bale, record and product codes, items, suppliers and locations are all searchable."}
                     </p>
                   </td>
                 </tr>
@@ -679,12 +675,12 @@ export function Thaans({
                           ? r.voidedByName !== null
                             ? `Voided by ${r.voidedByName}, ${r.voidedAt}`
                             : r.voidedAt
-                          : "Mark this Thaan damaged, miscounted, or otherwise unusable"
+                          : "Mark this piece damaged, miscounted, or otherwise unusable"
                       }
                     >
                       <input
                         type="checkbox"
-                        aria-label={`Void ${r.code ?? "this Thaan"}`}
+                        aria-label={`Void ${r.code ?? "this piece"}`}
                         checked={r.voidedAt !== null}
                         disabled={acting}
                         onChange={(e) => {
@@ -705,7 +701,7 @@ export function Thaans({
                             type="button"
                             disabled={acting}
                             onClick={() => setFlagging(r)}
-                            title="Flag this Thaan damaged — voids it and records who last held it"
+                            title="Flag this piece damaged — voids it and records who last held it"
                             className="text-[12.5px] text-muted underline hover:text-ink disabled:opacity-40"
                           >
                             Flag damaged
@@ -733,7 +729,7 @@ export function Thaans({
 
       {voiding !== null && (
         <ConfirmDialog
-          title={`Void ${voiding.code ?? "this Thaan"}?`}
+          title={`Void ${voiding.code ?? "this piece"}?`}
           description="Marks it damaged, miscounted, or otherwise unusable — it won't be sendable through Handovers until restored. This doesn't delete anything and can be undone."
           confirmLabel="Void"
           danger
@@ -745,8 +741,8 @@ export function Thaans({
 
       {flagging !== null && (
         <ConfirmDialog
-          title={`Flag ${flagging.code ?? "this Thaan"} damaged?`}
-          description="Records the damage against whichever vendor last held it and voids the Thaan so it stops moving through the pipeline. The void can be undone; the damage record stays for the vendor ledger."
+          title={`Flag ${flagging.code ?? "this piece"} damaged?`}
+          description="Records the damage against whichever vendor last held it and voids the piece so it stops moving through the pipeline. The void can be undone; the damage record stays for the vendor ledger."
           confirmLabel="Flag damaged"
           danger
           pending={acting}

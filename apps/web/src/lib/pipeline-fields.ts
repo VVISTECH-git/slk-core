@@ -15,7 +15,6 @@ import { STAGES, type Stage } from "@/lib/stages";
  * becomes the colourway's colour; the secondary colour is optional there.
  */
 export const PIPELINE_STAGE_FIELDS: Record<Stage, AttributeKey[]> = {
-  "Label Stitching": [],
   Salava: [],
   Karakkaya: [],
   Print: ["motifCategory", "motif", "sareeStyle"],
@@ -28,7 +27,6 @@ export const PIPELINE_STAGE_FIELDS: Record<Stage, AttributeKey[]> = {
 
 /** The fields that must be filled for a record at `stage` to count as complete so far. */
 export const PIPELINE_STAGE_REQUIRED: Record<Stage, AttributeKey[]> = {
-  "Label Stitching": [],
   Salava: [],
   Karakkaya: [],
   Print: ["motif"],

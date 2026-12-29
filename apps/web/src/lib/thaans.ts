@@ -82,9 +82,7 @@ export type ThaanRow = {
   voidedByName: string | null;
   /**
    * Where this Thaan actually is right now, in plain terms — computed
-   * against the whole pipeline, not just Label Stitching: no code yet
-   * ("QR Pending"), coded but nothing sent for its first stage yet — can
-   * happen with no vendor doing Label Stitching ("QR Generated"), out for
+   * against the whole pipeline: no code yet ("QR Pending"), out for
    * whichever stage currently has it ("Out for Salava"), back from one
    * stage and waiting to be sent for the next ("Ready for Karakkaya"), or
    * through every stage ("Finished").
@@ -179,7 +177,7 @@ const THAAN_FROM = sql`
     left join actor void_by on void_by.id = t.voided_by_id
     left join handover open_h on open_h.thaan_id = t.id and open_h.received_at is null
     left join lateral (
-      select count(*)::int as n from handover h where h.thaan_id = t.id and h.received_at is not null
+      select count(*)::int as n from handover h where h.thaan_id = t.id and h.received_at is not null and h.stage <> 'Label Stitching'
     ) done on true`;
 
 export async function loadThaans(): Promise<ThaanRow[]> {
@@ -256,7 +254,7 @@ export async function loadThaanByCode(code: string): Promise<ThaanRow | null> {
     left join actor void_by on void_by.id = t.voided_by_id
     left join handover open_h on open_h.thaan_id = t.id and open_h.received_at is null
     left join lateral (
-      select count(*)::int as n from handover h where h.thaan_id = t.id and h.received_at is not null
+      select count(*)::int as n from handover h where h.thaan_id = t.id and h.received_at is not null and h.stage <> 'Label Stitching'
     ) done on true
     where t.code = ${code} or pc.code = ${code}
     limit 1
@@ -382,7 +380,6 @@ function pipelineStatus(
 ): string {
   if (code === null) return "QR Pending";
   if (openStage !== null) return `Out for ${openStage}`;
-  if (completedStages === 0) return "QR Generated";
   const stages = stagesFor(needsSecondPrint);
   if (completedStages >= stages.length) return "Finished";
   return `Ready for ${stages[completedStages]}`;
@@ -452,7 +449,7 @@ async function loadThaanBuckets(
       left join vendor ov on ov.id = open_h.vendor_id
       left join (
         select thaan_id, count(*)::int as n, max(received_at) as last_received_at
-        from handover where received_at is not null group by thaan_id
+        from handover where received_at is not null and stage <> 'Label Stitching' group by thaan_id
       ) done on done.thaan_id = t.id
       where t.voided_at is null
     `),
@@ -466,7 +463,7 @@ async function loadThaanBuckets(
       const stages = stagesFor(bale?.needsSecondPrint ?? true);
 
       let bucket: string;
-      if (!row.hasCode || (row.openStage === null && row.completedCount === 0)) bucket = "Not started";
+      if (!row.hasCode && row.openStage === null) bucket = "Not started";
       else if (row.openStage !== null) bucket = row.openStage;
       else if (row.completedCount >= stages.length) bucket = "Finished";
       else bucket = stages[row.completedCount] ?? "Finished";

@@ -210,7 +210,7 @@ export async function updateBale(baleId: string, draft: BaleEditDraft): Promise<
     select b.needs_second_print as "needsSecondPrint", b.code
     from bale b
     where b.id = ${baleId}
-      and exists (select 1 from handover h join thaan t on t.id = h.thaan_id where t.bale_id = b.id)
+      and exists (select 1 from handover h join thaan t on t.id = h.thaan_id where t.bale_id = b.id and h.stage <> 'Label Stitching')
   `);
   if (moving !== undefined && moving.needsSecondPrint !== draft.needsSecondPrint) {
     return {
@@ -399,48 +399,15 @@ export async function generateQrCodes(baleId: string): Promise<ActionResult> {
 
   const actorId = await actingId();
 
-  const { updated, routedTo } = await db.transaction(async (tx) => {
-    const updated = await tx.execute<{ id: string }>(sql`
-      update thaan
-      set code = 'T' || lpad(nextval('thaan_code_seq')::text, 8, '0'),
-          qr_generated_at = now(),
-          qr_generated_by_id = ${actorId},
-          updated_at = now()
-      where bale_id = ${baleId} and code is null
-      returning id
-    `);
-
-    if (updated.length === 0) return { updated, routedTo: null };
-
-    // A freshly coded Thaan has no physical label on it yet — nothing to
-    // scan — so it can't go through the normal scan-to-send flow the other
-    // stages use. Sending it for Label Stitching happens automatically,
-    // right here, to whichever vendor has "Label Stitching" among their own
-    // stages — the same list every other stage's routing already reads,
-    // not a second, separate designation. Coming back still goes through
-    // the ordinary scan-to-receive screen: once the label is actually
-    // stitched on, the Thaan is scannable again.
-    const doers = await tx.execute<{ id: string; name: string }>(sql`
-      select id, name from vendor where 'Label Stitching' = any(stages) order by name
-    `);
-
-    let routedTo: { ok: true; name: string } | { ok: false; reason: "none" | "many"; names?: string[] } | null;
-
-    if (doers.length === 1) {
-      await tx.execute(sql`
-        insert into handover (thaan_id, stage, vendor_id, recorded_by_id)
-        select id, 'Label Stitching', ${doers[0].id}, ${actorId}
-        from thaan where id in (${sql.join(updated.map((r) => sql`${r.id}`), sql`, `)})
-      `);
-      routedTo = { ok: true, name: doers[0].name };
-    } else if (doers.length === 0) {
-      routedTo = { ok: false, reason: "none" };
-    } else {
-      routedTo = { ok: false, reason: "many", names: doers.map((d) => d.name) };
-    }
-
-    return { updated, routedTo };
-  });
+  const updated = await db.execute<{ id: string }>(sql`
+    update thaan
+    set code = 'T' || lpad(nextval('thaan_code_seq')::text, 8, '0'),
+        qr_generated_at = now(),
+        qr_generated_by_id = ${actorId},
+        updated_at = now()
+    where bale_id = ${baleId} and code is null
+    returning id
+  `);
 
   if (updated.length === 0) {
     return { ok: false, message: "No Thaans here are waiting on a QR code." };
@@ -450,15 +417,5 @@ export async function generateQrCodes(baleId: string): Promise<ActionResult> {
   revalidatePath("/thaans");
   revalidatePath("/handovers");
 
-  const count = `Generated ${updated.length} QR code${updated.length === 1 ? "" : "s"}.`;
-  if (routedTo?.ok === true) {
-    return { ok: true, message: `${count} Sent to ${routedTo.name} for Label Stitching.` };
-  }
-  if (routedTo?.reason === "many") {
-    return {
-      ok: true,
-      message: `${count} Not sent — ${routedTo.names?.join(", ")} all do Label Stitching. Only one vendor can at a time; adjust on Vendors.`,
-    };
-  }
-  return { ok: true, message: `${count} Not sent — no vendor does Label Stitching yet. Add one on Vendors.` };
+  return { ok: true, message: `Generated ${updated.length} QR code${updated.length === 1 ? "" : "s"}.` };
 }

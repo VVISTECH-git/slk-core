@@ -444,7 +444,7 @@ export async function loadPipelineThaans(colourwayId: string): Promise<PipelineT
     left join location here on here.id = pos.location_id
     left join handover open_h on open_h.thaan_id = t.id and open_h.received_at is null
     left join lateral (
-      select count(*)::int as n from handover h where h.thaan_id = t.id and h.received_at is not null
+      select count(*)::int as n from handover h where h.thaan_id = t.id and h.received_at is not null and h.stage <> 'Label Stitching'
     ) done on true
     where t.colourway_id = ${colourwayId}
     order by t.code

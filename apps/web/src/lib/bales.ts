@@ -222,7 +222,7 @@ export async function loadBaleStageHeatmap(): Promise<BaleHeatmapRow[]> {
     from thaan t
     left join handover open_h on open_h.thaan_id = t.id and open_h.received_at is null
     left join (
-      select thaan_id, count(*)::int as n from handover where received_at is not null group by thaan_id
+      select thaan_id, count(*)::int as n from handover where received_at is not null and stage <> 'Label Stitching' group by thaan_id
     ) done on done.thaan_id = t.id
     where t.voided_at is null
   `);
@@ -235,7 +235,7 @@ export async function loadBaleStageHeatmap(): Promise<BaleHeatmapRow[]> {
     const stages = stagesFor(needsSecondPrintByBale.get(t.baleId) ?? true);
 
     let bucket: string;
-    if (!t.hasCode || (t.openStage === null && t.completedCount === 0)) bucket = "Not started";
+    if (!t.hasCode && t.openStage === null) bucket = "Not started";
     else if (t.openStage !== null) bucket = t.openStage;
     else if (t.completedCount >= stages.length) bucket = "Finished";
     else bucket = stages[t.completedCount] ?? "Finished";

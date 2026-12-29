@@ -23,7 +23,6 @@ import { STAGES, type Stage } from "@/lib/stages";
 
 /** Used when a stage has no row in `stage_target` yet. Days. */
 export const DEFAULT_TARGETS: Record<Stage, { outDays: number; waitDays: number }> = {
-  "Label Stitching": { outDays: 5, waitDays: 1 },
   Salava: { outDays: 3, waitDays: 1 },
   Karakkaya: { outDays: 3, waitDays: 1 },
   Print: { outDays: 7, waitDays: 1 },
@@ -150,26 +149,26 @@ export async function loadControlTower(): Promise<TowerSnapshot> {
         oh.vendor_id                                                  as open_vendor,
         oh.sent_at                                                    as open_sent,
         coalesce(d.n, 0)                                              as done_n,
-        d.last_back,
+        coalesce(d.last_back, th.qr_generated_at)                      as last_back,
         case when b.needs_second_print then ${STAGE_ARRAY} else ${STAGE_ARRAY_NO_SECOND} end as path
       from thaan th
       join bale b on b.id = th.bale_id
       left join handover oh on oh.thaan_id = th.id and oh.received_at is null
       left join (
         select thaan_id, count(*)::int as n, max(received_at) as last_back
-        from handover where received_at is not null group by thaan_id
+        from handover where received_at is not null and stage <> 'Label Stitching' group by thaan_id
       ) d on d.thaan_id = th.id
       where th.voided_at is null
     ),
     s as (
       select t.*,
         case
-          when not t.has_code or (t.open_stage is null and t.done_n = 0) then 'not_started'
+          when not t.has_code and t.open_stage is null then 'not_started'
           when t.open_stage is not null then 'out'
           when t.done_n >= cardinality(t.path) then 'finished'
           else 'ready'
         end as state,
-        case when t.open_stage is null and t.done_n > 0 and t.done_n < cardinality(t.path) then t.path[t.done_n + 1] end as ready_stage
+        case when t.has_code and t.open_stage is null and t.done_n < cardinality(t.path) then t.path[t.done_n + 1] end as ready_stage
       from t
     )
   `;
@@ -201,7 +200,7 @@ export async function loadControlTower(): Promise<TowerSnapshot> {
         count(*) filter (where ${ist(sql.raw("sent_at"))} = ${TODAY})::int as sent,
         count(*) filter (where received_at is not null and ${ist(sql.raw("received_at"))} = ${TODAY})::int as received
       from handover
-      where sent_at > now() - interval '2 days' or received_at > now() - interval '2 days'
+      where stage <> 'Label Stitching' and (sent_at > now() - interval '2 days' or received_at > now() - interval '2 days')
       group by stage
     `),
     db.execute<{ stage: string; median: number; receipts: number }>(sql`
@@ -217,8 +216,8 @@ export async function loadControlTower(): Promise<TowerSnapshot> {
         select generate_series(${TODAY} - 6, ${TODAY}, interval '1 day')::date as day
       )
       select d.day::text as day, to_char(d.day, 'Dy DD') as label,
-        (select count(*)::int from handover h where ${ist(sql.raw("h.sent_at"))} = d.day) as sent,
-        (select count(*)::int from handover h where h.received_at is not null and ${ist(sql.raw("h.received_at"))} = d.day) as received,
+        (select count(*)::int from handover h where h.stage <> 'Label Stitching' and ${ist(sql.raw("h.sent_at"))} = d.day) as sent,
+        (select count(*)::int from handover h where h.stage <> 'Label Stitching' and h.received_at is not null and ${ist(sql.raw("h.received_at"))} = d.day) as received,
         d.day = ${TODAY} as today
       from d order by d.day
     `),

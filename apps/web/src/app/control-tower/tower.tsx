@@ -119,7 +119,13 @@ export function ControlTower({ snap }: { snap: TowerSnapshot }) {
 
       {/* ── The life cycle, left to right ── */}
       <section className="grid min-h-0 flex-[1.08] gap-[0.45vw]" style={{ gridTemplateColumns: laneCols }}>
-        <EndLane title="Not sent" note="Cut, waiting for Label Stitching" value={t.notStarted} color={C.idle} />
+        <EndLane
+          title="Pieces Cut"
+          note="Cut from bales"
+          value={t.thaans}
+          color={C.ink}
+          footer={t.notStarted > 0 ? `${n(t.notStarted)} waiting for a QR code` : undefined}
+        />
         {snap.stages.map((s, i) => (
           <Lane key={s.stage} step={i + 1} s={s} />
         ))}
@@ -152,7 +158,7 @@ export function ControlTower({ snap }: { snap: TowerSnapshot }) {
       <footer className="flex flex-wrap items-center gap-x-[1.6vw] gap-y-1" style={{ color: C.muted, fontSize: fs.small }}>
         <Key color={C.out} label="Out — at the stage now" />
         <Key color={C.ready} label="Ready — back in hand, to be sent" />
-        <Key color={C.idle} label="Not sent yet" />
+        <Key color={C.idle} label="Waiting for QR code" />
         <Key color={C.done} label="Finished" />
         <Key color={C.alarm} label="Red — past the standard, act now" />
         <Link href="/control-tower/standards" className="ml-auto underline decoration-dotted" style={{ color: C.muted }}>

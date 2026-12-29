@@ -23,7 +23,7 @@ export async function loadLatestHandoverForThaan(thaanId: string): Promise<Lates
     select h.vendor_id as "vendorId", v.name as "vendorName", h.stage, h.received_at as "receivedAt"
     from handover h
     left join vendor v on v.id = h.vendor_id
-    where h.thaan_id = ${thaanId}
+    where h.thaan_id = ${thaanId} and h.stage <> 'Label Stitching'
     order by h.sent_at desc
     limit 1
   `);

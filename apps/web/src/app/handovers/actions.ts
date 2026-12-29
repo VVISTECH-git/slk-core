@@ -79,8 +79,8 @@ export async function lookupForReceive(
 function stageArraySql(thaanId: string) {
   return sql`
     (case when (select b.needs_second_print from thaan t join bale b on b.id = t.bale_id where t.id = ${thaanId})
-      then array['Label Stitching','Salava','Karakkaya','Print','Second Print','Nellateeta','Udukulu','Ironing']::text[]
-      else array['Label Stitching','Salava','Karakkaya','Print','Nellateeta','Udukulu','Ironing']::text[]
+      then array['Salava','Karakkaya','Print','Second Print','Nellateeta','Udukulu','Ironing']::text[]
+      else array['Salava','Karakkaya','Print','Nellateeta','Udukulu','Ironing']::text[]
      end)
   `;
 }
@@ -151,7 +151,7 @@ export async function sendBatch(
         )
         and coalesce(
           (${stageArraySql(thaanId)})[
-            (select count(*) from handover where thaan_id = ${thaanId} and received_at is not null) + 1
+            (select count(*) from handover where thaan_id = ${thaanId} and received_at is not null and stage <> 'Label Stitching') + 1
           ],
           ''
         ) = ${stage}

@@ -6,12 +6,12 @@
  * Thaan moving through Handovers: it must finish stage N before stage N+1
  * can start. See `packages/db/src/schema/production.ts`.
  *
- * "Label Stitching" comes first: the QR code label is stitched onto the
- * Thaan by the Master as soon as it's cut and coded, before any of the
- * other processing stages begin.
+ * "Label Stitching" is retired: labels are stapled on straight after cutting.
+ * Old handovers for it stay in the database (they carry vendor bills), so any
+ * count of a Thaan's finished stages must leave them out, or the Thaan would
+ * skip a stage.
  */
 export const STAGES = [
-  "Label Stitching",
   "Salava",
   "Karakkaya",
   "Print",

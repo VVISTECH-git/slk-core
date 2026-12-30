@@ -173,7 +173,7 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
     <div className="flex h-screen flex-col overflow-hidden">
       <Header
         title="Dashboard"
-        lede={`Every bale's pieces, where they currently sit, and whether cutting is done. ${withThaans.length} of ${rows.length} bale${rows.length === 1 ? "" : "s"} have pieces cut.`}
+        lede={`Every bale's pieces, and where they currently sit. ${withThaans.length} of ${rows.length} bale${rows.length === 1 ? "" : "s"} have pieces cut.`}
         actions={
           <Link
             href="/control-tower"

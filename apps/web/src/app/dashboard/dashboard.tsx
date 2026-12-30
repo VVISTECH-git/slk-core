@@ -68,7 +68,6 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
   const donutRef = useRef<HTMLCanvasElement>(null);
 
   const withThaans = rows.filter((r) => r.thaanCount > 0);
-  const cuttingComplete = rows.filter((r) => r.cuttingComplete).length;
   const totalThaans = rows.reduce((sum, r) => sum + r.thaanCount, 0);
   const notStarted = rows.reduce((sum, r) => sum + (r.buckets["Not started"] ?? 0), 0);
   const finished = rows.reduce((sum, r) => sum + (r.buckets["Finished"] ?? 0), 0);
@@ -188,7 +187,7 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <Tile tone="brick" label="Bales" value={String(rows.length)} sub={`${cuttingComplete} cutting complete`} />
+            <Tile tone="brick" label="Bales" value={String(rows.length)} sub={`${withThaans.length} with pieces cut`} />
             <Tile tone="ink" label="Total pieces" value={String(totalThaans)} sub="across every bale" />
             <Tile tone="off" label="Not started" value={String(notStarted)} sub={`${pct(notStarted)}% of pieces`} />
             <Tile tone="warn" label="In process" value={String(inProcess)} sub={`${pct(inProcess)}% of pieces`} />
@@ -281,11 +280,11 @@ export function Dashboard({ rows }: { rows: BaleHeatmapRow[] }) {
                             <span
                               className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                               style={{
-                                background: r.cuttingComplete ? "var(--ok-soft)" : "var(--warn-soft)",
-                                color: r.cuttingComplete ? "var(--ok)" : "var(--warn)",
+                                background: r.thaanCount > 0 ? "var(--ok-soft)" : "var(--warn-soft)",
+                                color: r.thaanCount > 0 ? "var(--ok)" : "var(--warn)",
                               }}
                             >
-                              {r.cuttingComplete ? "Cutting complete" : "Not yet cut"}
+                              {r.thaanCount > 0 ? "Pieces recorded" : "Not yet cut"}
                             </span>
                           </td>
                           {COLUMNS.map((c) => (

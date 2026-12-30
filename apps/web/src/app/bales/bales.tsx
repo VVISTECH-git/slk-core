@@ -36,7 +36,6 @@ import {
   generateQrCodes,
   getBaleCuttingHistory,
   markBaleReturned,
-  markCuttingComplete,
   recordThaans,
   setBaleType,
   updateBale,
@@ -205,7 +204,7 @@ export function Bales({
   const [editing, setEditing] = useState<BaleRow | null>(null);
   const [duplicating, setDuplicating] = useState<BaleRow | null>(null);
   const [confirming, setConfirming] = useState<
-    { kind: "generateQr" | "markReturned" | "markCuttingComplete"; bale: BaleRow } | null
+    { kind: "generateQr" | "markReturned"; bale: BaleRow } | null
   >(null);
 
   function run(action: () => Promise<ActionResult>, onOk?: () => void) {
@@ -427,21 +426,12 @@ export function Bales({
                             },
                             {
                               label: "Record Pieces Cut",
-                              disabled: pending || r.status === "cut" || r.status === "returned",
+                              disabled: pending || r.status === "returned",
                               hint:
-                                r.status === "cut" || r.status === "returned"
-                                  ? "Already cut, or returned to the supplier."
+                                r.status === "returned"
+                                  ? "Returned to the supplier."
                                   : undefined,
                               onSelect: () => setCutting(r),
-                            },
-                            {
-                              label: "Mark cutting complete",
-                              disabled: pending || r.status !== "cutting_in_progress",
-                              hint:
-                                r.status !== "cutting_in_progress"
-                                  ? "Only once at least one piece has been recorded, and before it's already marked cut."
-                                  : undefined,
-                              onSelect: () => setConfirming({ kind: "markCuttingComplete", bale: r }),
                             },
                             {
                               label: "Generate QR codes",
@@ -696,18 +686,6 @@ export function Bales({
         />
       )}
 
-      {confirming !== null && confirming.kind === "markCuttingComplete" && (
-        <ConfirmDialog
-          title={`Mark ${confirming.bale.code} cut?`}
-          description={`Closes cutting out at the ${confirming.bale.thaanCount} piece${confirming.bale.thaanCount === 1 ? "" : "s"} recorded so far. Nothing more can be cut from this bale afterward.`}
-          confirmLabel="Mark cut"
-          pending={pending}
-          onCancel={() => setConfirming(null)}
-          onConfirm={() =>
-            run(() => markCuttingComplete(confirming.bale.id), () => setConfirming(null))
-          }
-        />
-      )}
 
       <ToastBar toast={toast} onDismiss={() => showToast(null)} />
     </div>
@@ -1047,7 +1025,7 @@ function CutDrawer({
         )}
         <Field
           label="Number of Pieces"
-          hint="How many pieces were just cut — the whole bale or only part of it. Recording again later adds more; nothing here closes the bale out."
+          hint="How many pieces were just cut — the whole bale or only part of it. Recording again later adds more."
         >
           <input
             type="number"

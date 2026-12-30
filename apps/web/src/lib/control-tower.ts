@@ -173,7 +173,7 @@ export async function loadControlTower(): Promise<TowerSnapshot> {
     )
   `;
 
-  const [states, outGroups, readyGroups, today, medians, week, damage, shelf, needs, cutting, bales] = await Promise.all([
+  const [states, outGroups, readyGroups, today, medians, week, damage, shelf, needs, bales] = await Promise.all([
     db.execute<{ state: string; n: number }>(sql`${base} select state, count(*)::int as n from s group by state`),
     db.execute<{ stage: string; vendor: string; holding: number; overdue: number; oldest: number; target: number }>(sql`
       ${base}
@@ -242,12 +242,6 @@ export async function loadControlTower(): Promise<TowerSnapshot> {
       where exists (select 1 from thaan t where t.colourway_id = cw.id and t.voided_at is null and t.piece_id is null)
         and (d.motif_id is null or d.craft_technique_id is null or d.fibre_type_id is null
              or coalesce(d.product_type_id, d.home_product_type_id) is null)
-    `),
-    db.execute<{ code: string; age: number }>(sql`
-      select b.code, extract(epoch from now() - coalesce(b.bill_entry_date::timestamptz, b.created_at)) / 86400 as age
-      from bale b
-      where b.status = 'cutting_in_progress'
-      order by b.code
     `),
     loadBaleStageHeatmap(),
   ]);
@@ -325,14 +319,6 @@ export async function loadControlTower(): Promise<TowerSnapshot> {
       severity: "info",
       title: `${n(needRow.n)} ${plural(needRow.n, "record")} missing details`,
       detail: "Fibre, product type, craft or motif — needed before the shelf",
-    });
-  }
-  for (const c of cutting) {
-    if (c.age < 3) continue;
-    alerts.push({
-      severity: "info",
-      title: `Bale ${c.code} cutting still open`,
-      detail: `${days(c.age)} since bill entry — close it once every piece is cut`,
     });
   }
 

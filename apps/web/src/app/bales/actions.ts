@@ -306,10 +306,9 @@ export async function markBaleReturned(baleId: string): Promise<ActionResult> {
  * count is entered here is created as that many Thaans at once, but the
  * recording itself can repeat across more than one sitting: the business's
  * real process is cut some, note it down, cut more later. The first
- * recording moves the bale out of `awaiting_cutting`; nothing here closes
- * it out — that is `markCuttingComplete`, a deliberate second act once
- * nothing more will be cut from this bale. Codes are not assigned here
- * either; that is `generateQrCodes`, a third.
+ * recording moves the bale out of `awaiting_cutting`; nothing closes it
+ * out, so more can always be added. Codes are not assigned here; that is
+ * `generateQrCodes`.
  */
 export async function recordThaans(baleId: string, thaanCount: string): Promise<ActionResult> {
   const denied = await guardJobRole(BALE_JOB_ROLES);
@@ -326,7 +325,7 @@ export async function recordThaans(baleId: string, thaanCount: string): Promise<
     const [row] = await tx.execute<{ code: string }>(sql`
       update bale
       set status = 'cutting_in_progress', cut_by_id = ${actorId}, updated_at = now()
-      where id = ${baleId} and status in ('awaiting_cutting', 'cutting_in_progress')
+      where id = ${baleId} and status <> 'returned'
       returning code
     `);
 
@@ -359,33 +358,6 @@ export async function getBaleCuttingHistory(baleId: string): Promise<BaleCutting
   if (denied !== null) return [];
 
   return loadBaleCuttingHistory(baleId);
-}
-
-/**
- * Closes a bale's cutting out: nothing more will be cut from it. Only from
- * `cutting_in_progress` — at least one Thaan must already be recorded, or
- * there is nothing to close out.
- */
-export async function markCuttingComplete(baleId: string): Promise<ActionResult> {
-  const denied = await guardJobRole(BALE_JOB_ROLES);
-  if (denied !== null) return denied;
-
-  const actorId = await actingId();
-
-  const [row] = await db.execute<{ code: string }>(sql`
-    update bale
-    set status = 'cut', cut_by_id = ${actorId}, updated_at = now()
-    where id = ${baleId} and status = 'cutting_in_progress'
-    returning code
-  `);
-
-  if (row === undefined) {
-    return { ok: false, message: "That bale isn't mid-cutting, so there's nothing to complete." };
-  }
-
-  revalidate();
-
-  return { ok: true, message: `${row.code} marked cut.` };
 }
 
 /**

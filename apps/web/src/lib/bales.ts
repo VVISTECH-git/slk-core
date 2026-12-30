@@ -174,7 +174,6 @@ export type BaleHeatmapRow = {
   baleCode: string;
   /** "Sarees", "Fabric"... — what the bale is cut into. */
   baleType: string;
-  cuttingComplete: boolean;
   thaanCount: number;
   /** "Not started", each of `STAGES`, or "Finished" — however many thaans currently sit there. */
   buckets: Record<string, number>;
@@ -260,7 +259,6 @@ export async function loadBaleStageHeatmap(): Promise<BaleHeatmapRow[]> {
       baleId: b.id,
       baleCode: b.code,
       baleType: b.type,
-      cuttingComplete: b.status === "cut",
       thaanCount: Object.values(buckets).reduce((sum, n) => sum + n, 0),
       buckets,
       split: splitByBale.get(b.id) ?? {},
